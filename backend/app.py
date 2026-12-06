@@ -1,4 +1,6 @@
 # backend/app.py
+import os
+
 from flask import Flask
 from blueprints.dashboard import bp as dashboard_bp
 from blueprints.gold_match import bp as gold_bp
@@ -9,7 +11,8 @@ from blueprints.miniapp_api import bp as miniapp_api_bp
 
 def create_app():
     app = Flask(__name__, template_folder="templates")
-    app.config["SECRET_KEY"] = "dev"  # 自己改 / Replace in production
+    # 生产环境请设置环境变量 SECRET_KEY / Set the SECRET_KEY environment variable in production
+    app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY") or "dev"
 
     app.register_blueprint(dashboard_bp, url_prefix="/")
     app.register_blueprint(gold_bp, url_prefix="/gold")

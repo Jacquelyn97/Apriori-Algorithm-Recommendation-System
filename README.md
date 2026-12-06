@@ -62,4 +62,4 @@ img/       Screenshots
 
 - **All data is synthetic.** Users, phone numbers, addresses and orders are generated with Faker and random choices (`backend/seed_data.py`); there is no real customer data.
 - The recommendation service is a simple pair-based implementation (1- and 2-item sets) written for this project. Because the demo baskets are random, the rules show how the pipeline works, not real buying behaviour.
-- The admin login (`admin` / `admin`) is hard-coded for the demo. Change it before any real deployment.
+- The admin login (`admin` / `admin`) is hard-coded for the demo. Change it before any real deployment, and set a random `SECRET_KEY` environment variable (it falls back to `"dev"` locally).
