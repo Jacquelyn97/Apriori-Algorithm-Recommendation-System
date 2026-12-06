@@ -9,11 +9,11 @@ __pycache__/
 venv/
 env/
 *.sqlite3
+*.db
+backend/data/
 
-# Node / React Native / Expo
+# Node
 node_modules/
-mobile/node_modules/
-mobile/.expo/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
