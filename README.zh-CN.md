@@ -2,7 +2,7 @@
 
 一个奶茶店全栈演示项目：**Flask 管理后台**（关联规则商品推荐、用户分群、经营看板）+ **微信小程序**点餐端。
 
-[English README → README.md](README.md) · [在线演示](https://jacquelyn.pythonanywhere.com/)（账号 `admin` / 密码 `admin`，仅演示数据）
+[English README → README.md](README.md) · [在线演示](https://jacquelyn.pythonanywhere.com/)（账号 `admin` / 密码 `admin`，仅演示数据） · [视频演示](VideoDemo-compressed.mp4)
 
 > 本项目完成于我在中国攻读大数据工程技术专业期间，因此系统界面文案以中文为主。
 
