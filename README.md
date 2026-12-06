@@ -3,7 +3,7 @@
 A full-stack demo for a bubble-tea shop: a **Flask admin dashboard** with association-rule product recommendations and customer segmentation, plus a **WeChat Mini Program** for ordering.
 
 [简体中文说明 → README.zh-CN.md](README.zh-CN.md) · [Live demo](https://jacquelyn.pythonanywhere.com/) (login: `admin` / `admin`, demo data only)
-[VideoDemo].(VideoDemo-compressed.mp4)
+[VideoDemo](VideoDemo-compressed.mp4)
 
 > Built during my Big Data Engineering degree in China, so the UI text is mostly Chinese. Each screenshot below explains what the page does.
 
