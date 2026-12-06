@@ -1,7 +1,13 @@
 import os
+import re
 import sqlite3
-from datetime import date, datetime
+from datetime import date, datetime, time
+from decimal import Decimal
 from pathlib import Path
+
+# SQLite cannot bind Decimal / time objects directly (the app code was written for MySQL).
+sqlite3.register_adapter(Decimal, float)
+sqlite3.register_adapter(time, lambda t: t.strftime("%H:%M:%S"))
 
 
 SCHEMA = """
@@ -99,7 +105,7 @@ def _parse_dt(v):
         return None
     if isinstance(v, (datetime, date)):
         return v
-    s = str(v).strip()
+    s = str(v).strip().replace("T", " ").split(".")[0]  # tolerate ISO "T" and fractional seconds
     for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M", "%Y-%m-%d"):
         try:
             return datetime.strptime(s, fmt)
@@ -144,6 +150,9 @@ def _register_functions(conn):
     conn.create_function("DATEDIFF", 2, datediff_)
     conn.create_function("DATE_FORMAT", 2, date_format_)
 
+    # MySQL FIELD(value, a, b, c): 1-based position of value in the list, 0 if absent
+    conn.create_function("FIELD", -1, lambda v, *xs: (xs.index(v) + 1) if v in xs else 0)
+
 
 def _sql(sql: str) -> str:
     q = sql
@@ -152,6 +161,8 @@ def _sql(sql: str) -> str:
     q = q.replace("CURDATE() - INTERVAL 6 DAY", "date('now', '-6 day')")
     q = q.replace("CURDATE() - INTERVAL 14 DAY", "date('now', '-14 day')")
     q = q.replace("CURDATE() - INTERVAL 30 DAY", "date('now', '-30 day')")
+    # Parameterised form, e.g. "CURDATE() - INTERVAL %s DAY" (already turned into "?" above)
+    q = re.sub(r"CURDATE\(\)\s*-\s*INTERVAL\s*\?\s*DAY", "date(CURDATE(), '-' || ? || ' day')", q)
     return q
 
 
@@ -176,12 +187,23 @@ class CursorWrap:
         self.cur.executemany(_sql(sql), params_list)
         return self
 
+    @staticmethod
+    def _row(r):
+        # MySQL returns datetime objects for *_at columns; SQLite returns text, so convert back.
+        d = dict(r)
+        for k, v in d.items():
+            if isinstance(v, str) and k.endswith("_at"):
+                parsed = _parse_dt(v)
+                if parsed is not None:
+                    d[k] = parsed
+        return d
+
     def fetchone(self):
         r = self.cur.fetchone()
-        return dict(r) if r is not None else None
+        return self._row(r) if r is not None else None
 
     def fetchall(self):
-        return [dict(x) for x in self.cur.fetchall()]
+        return [self._row(x) for x in self.cur.fetchall()]
 
 
 class ConnWrap:

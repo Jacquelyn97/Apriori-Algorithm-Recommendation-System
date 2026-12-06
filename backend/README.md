@@ -1,97 +1,33 @@
-# Backend Service (Flask)
+# Backend (Flask)
 
-Backend service for a beverage ordering and recommendation system based on association-rule mining (Apriori) and user analytics.
+Admin dashboard, recommendation and clustering services, and the REST API used by the WeChat Mini Program.
+管理后台、推荐与聚类服务，以及微信小程序使用的 REST API。
 
----
-
-# 后端服务说明 (Flask)
-
-这是一个饮品点餐与推荐系统的后端服务，核心包含关联规则推荐（Apriori）和用户分析功能。
-
-## Installation
+## Run / 运行
 
 ```bash
 pip install -r requirements.txt
+python seed_sqlite.py   # creates data/tea_shop.db with synthetic demo data / 生成合成演示数据
+python app.py
 ```
 
-## 安装
+- Admin: <http://localhost:5000> (login `admin` / `admin`) / 管理后台
+- Mini Program API: `http://localhost:5000/api/...` / 小程序 API
 
-```bash
-pip install -r requirements.txt
+## Database / 数据库
+
+- The app uses **SQLite** by default. `db.py` creates the tables automatically and translates the MySQL-style queries used in the code.
+  默认使用 **SQLite**，`db.py` 会自动建表，并兼容代码中的 MySQL 风格查询。
+- Set `SQLITE_PATH` to store the database file somewhere else. / 通过环境变量 `SQLITE_PATH` 修改数据库文件位置。
+- `../sql/create_tea_shop.sql` is a MySQL version of the schema for reference. / MySQL 版本的建表脚本，仅供参考。
+- `seed_data.py` generates random users and orders with Faker; `seed_today_orders.py` adds a day of new orders. / 使用 Faker 生成随机用户与订单。
+
+## Layout / 目录
+
 ```
-
-## Configuration
-
-Configure your MySQL connection before starting:
-
-- Update DB settings in `backend/db.py` (or your own config source).
-- Make sure your target database exists and schema is initialized.
-
-## 配置
-
-启动前请先配置 MySQL：
-
-- 修改 `backend/db.py` 里的数据库连接信息（或你自己的配置文件）。
-- 确保目标数据库已创建并完成表结构初始化。
-
-## Run
-
-```bash
-# Run from project root
-python backend/app.py
+app.py                 app factory, login check
+blueprints/            dashboard, gold_match, segmentation, realtime_sales, customer_profile, miniapp_api
+services/apriori.py    pair-based association rules (support / confidence / lift)
+services/clustering.py RFM + K-Means customer segmentation
+templates/             admin pages
 ```
-
-## 运行
-
-```bash
-# 在项目根目录执行
-python backend/app.py
-```
-
-## Default Endpoints
-
-- Admin panel: `http://localhost:5000/admin`
-- Miniapp API base: `http://localhost:5000/api/...`
-
-## 默认访问地址
-
-- 管理后台: `http://localhost:5000/admin`
-- 小程序 API: `http://localhost:5000/api/...`
-
-## Backend Screenshots
-
-### Login
-![Backend Login](../img/Flask/loginPage.png)
-
-### Dashboard
-![Backend Dashboard](../img/Flask/Dashboard.png)
-
-### Gold Match
-![Backend Gold Match](../img/Flask/GoldMatch1.png)
-
-### Realtime Sales
-![Backend Realtime Sales](../img/Flask/RealtimeSales1.png)
-
-## 后端页面截图
-
-### 登录页
-![后端登录页](../img/Flask/loginPage.png)
-
-### 数据看板
-![后端数据看板](../img/Flask/Dashboard.png)
-
-### 黄金搭配页
-![后端黄金搭配页](../img/Flask/GoldMatch1.png)
-
-### 实时销售页
-![后端实时销售页](../img/Flask/RealtimeSales1.png)
-
-## Default Admin Credentials
-
-- Username: `admin`
-- Password: `admin`
-
-## 默认后台账号
-
-- 用户名: `admin`
-- 密码: `admin`
